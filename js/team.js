@@ -28,8 +28,7 @@ let team = [];
  * @returns {boolean}
  */
 function isInTeam(id) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « isInTeam ».
-  return false;
+  return team.includes(id);
 }
 
 /**
@@ -46,7 +45,11 @@ function isInTeam(id) {
  * @param {number} id
  */
 function removeFromTeam(id) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « removeFromTeam ».
+  const index = team.indexOf(id);
+
+  if (index !== -1) {
+    team.splice(index, 1);
+  }
 }
 
 /**
@@ -66,7 +69,28 @@ function removeFromTeam(id) {
  * @returns {{ok: boolean, message: string}}
  */
 function addToTeam(id) {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « addToTeam ».
+  const pokemon = allPokemons.find((item) => item.id === id);
+
+  if (isInTeam(id)) {
+    return {
+      ok: false,
+      message: `${pokemon.name} est déjà dans votre équipe.`
+    };
+  }
+
+  if (team.length >= TEAM_MAX) {
+    return {
+      ok: false,
+      message: 'Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe.'
+    };
+  }
+
+  team.push(id);
+
+  return {
+    ok: true,
+    message: `${pokemon.name} rejoint votre équipe !`
+  };
 }
 
 /**

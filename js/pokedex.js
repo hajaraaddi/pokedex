@@ -56,7 +56,32 @@ const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
  * @returns {HTMLLIElement}
  */
 function createCard(pokemon) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « createCard ».
+  const li = document.createElement('li');
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'card';
+  button.dataset.id = pokemon.id;
+
+  const number = document.createElement('span');
+  number.className = 'card-number';
+  number.textContent = `#${pokemon.number}`;
+
+  const image = document.createElement('img');
+  image.className = 'card-image';
+  image.src = pokemon.image;
+  image.alt = '';
+  image.width = 72;
+  image.height = 72;
+
+  const name = document.createElement('span');
+  name.className = 'card-name';
+  name.textContent = pokemon.name;
+
+  button.append(number, image, name);
+  li.append(button);
+
+  return li;
 }
 
 /**
@@ -75,7 +100,18 @@ function createCard(pokemon) {
  * @param {Pokemon[]} pokemons
  */
 function renderList(pokemons) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « renderList ».
+  listElement.innerHTML = '';
+
+  if (pokemons.length === 0) {
+    listStatus.textContent = 'Aucun Pokémon ne correspond à votre recherche.';
+    return;
+  }
+
+  listStatus.textContent = '';
+
+  pokemons.forEach((pokemon) => {
+    listElement.append(createCard(pokemon));
+  });
 }
 
 /**
@@ -104,10 +140,30 @@ function normalize(text) {
  *
  * @returns {Pokemon[]}
  */
+
 function getVisiblePokemons() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
-  return allPokemons;
+  const query = normalize(criteria.query.trim());
+  const cleanQuery = criteria.query.trim().replace(/^#/, '');
+  let visiblePokemons = allPokemons.filter((pokemon) => {
+    const name = normalize(pokemon.name);
+    const number = pokemon.number;
+
+    return name.includes(query) || number.includes(cleanQuery);
+  });
+
+  visiblePokemons = [...visiblePokemons];
+
+  if (criteria.sort === 'number') {
+    visiblePokemons.sort((a, b) => a.id - b.id);
+  } else if (criteria.sort === 'name') {
+    visiblePokemons.sort((a, b) =>
+      a.name.localeCompare(b.name, 'fr')
+    );
+  }
+
+  return visiblePokemons;
 }
+
 
 /** Fourni : affiche la liste selon les critères actuels. */
 function refreshList() {
