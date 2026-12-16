@@ -115,7 +115,19 @@ function findAllPokemons(PDO $db): array
 function findTypesById(PDO $db): array
 {
     $typesById = [];
-    // TODO 3 ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 3 ».
+
+    $sql = 'SELECT pt.pokemon_id, t.type_key, t.label
+            FROM pokemon_type pt
+            JOIN type t ON t.type_key = pt.type_key
+            ORDER BY pt.pokemon_id, pt.slot';
+
+    foreach ($db->query($sql) as $row) {
+        $typesById[$row['pokemon_id']][] = [
+            'key' => $row['type_key'],
+            'label' => $row['label']
+        ];
+    }
+
     return $typesById;
 }
 
@@ -130,8 +142,25 @@ function findTypesById(PDO $db): array
  *     l'id ne va jamais dans le texte du SQL ;
  *   - pour ses types et ses capacités, le plus simple suffit : findTypesById($db)[$id] ?? [].
  */
+
 function findPokemon(PDO $db, int $id): ?array
 {
-    // TODO 4 ★★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 4 ».
-    return null;
+    $statement = $db->prepare('SELECT * FROM pokemon WHERE id = :id');
+    $statement->execute(['id' => $id]);
+
+    $row = $statement->fetch();
+
+    if ($row === false) {
+        return null;
+    }
+
+    $typesById = findTypesById($db);
+    $abilitiesById = findAbilitiesById($db);
+
+    return toPokemon(
+        $row,
+        $typesById[$id] ?? [],
+        $abilitiesById[$id] ?? []
+    );
 }
+
